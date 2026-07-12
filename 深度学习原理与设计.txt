@@ -1,0 +1,21 @@
+基于神经网络的视觉任务和训练技能
+● 理解神经网络基本原理（手推反向传播链式法则）
+  ○ Neural networks and deep learning：http://neuralnetworksanddeeplearning.com/
+  ○ Unsupervised Feature Learning and Deep Learning Tutorial：http://ufldl.stanford.edu/tutorial/
+    
+● 视觉领域的模型结构设计（解决图像理解任务的经典技术）
+  ○ 计算机视觉+深度学习的 Standford 公开课：https://www.bilibili.com/video/BV1aR4y1R7bG/?vd_source=cb29a54a1f4617e5e860c6a8ac7cdfbd
+  ○ VGGNet: Very Deep Convolutional Networks for Large-Scale Image Recognition, ICLR 2015
+  ○ ResNet: Deep Residual Learning for Image Recognition, CVPR 2016
+  ○ ResNeXt: Aggregated Residual Transformations for Deep Neural Networks, CVPR 2017
+  ○ Pyramid Scene Parsing Network, CVPR 2017
+  ○ Deformable Convolutional Networks, ICCV 2017
+  ○ Attention is all you need, NIPS 2017
+  ○ Dynamic Convolution: Attention over Convolution Kernels , CVPR 2020
+  ○ A ConvNet for the 2020s, CVPR 2022
+  
+● 视觉领域的自监督学习（从“构造代理任务”到“对比学习”，再到“掩码建模”的几次重大范式转移）
+  ○ Unsupervised Learning of Visual Representations by Solving Jigsaw Puzzles, ECCV 2016
+  ○ A Simple Framework for Contrastive Learning of Visual Representations, ICML 2020
+  ○ DINO: Emerging Properties in Self-Supervised Vision Transformers, ICCV 2021
+  ○ MAE: Masked Autoencoders Are Scalable Vision Learners, CVPR 2022
