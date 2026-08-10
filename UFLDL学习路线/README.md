@@ -1,256 +1,254 @@
-# Stanford UFLDL 学习路线
+# UFLDL 去重学习路线
 
-> 目标：不按网页顺序通读，而是用 UFLDL 补齐监督学习、反向传播、CNN 和经典无监督学习的核心原理。
->
-> 建议周期：6 周；每天 1.5～2 小时。
+这份路线只保留 UFLDL 相对《Neural Networks and Deep Learning》还值得继续学的内容。
 
-## 1. 使用方法
+如果你已经读过 neuralnetworks 里关于感知机、sigmoid 神经元、前向传播、反向传播、SGD、mini-batch、MNIST 和过拟合的章节，UFLDL 不需要从头顺读。它更适合作为“补技术细节 + 做视觉和无监督实践”的材料。
 
-每天按以下节奏推进：
+## 1. 可以跳过或快速复习的内容
 
-- 30～40 分钟：阅读教程并推导关键公式；
-- 50～70 分钟：独立编码和实验；
-- 15 分钟：记录输入形状、前向公式、梯度形状与实验现象。
+这些内容和 neuralnetworks 重合较多，不建议再投入太多时间：
 
-不要把“网页看完”当作完成。每一阶段都应留下代码、推导或实验结果。
+- 神经网络的基本结构：输入层、隐藏层、输出层。
+- sigmoid / ReLU 等激活函数的直观理解。
+- 前向传播、损失函数、反向传播的基本链式法则。
+- SGD、mini-batch、learning rate 的基本训练流程。
+- MNIST 手写数字分类的入门实验。
+- 过拟合、正则化、训练集与测试集的基本概念。
 
-## 2. 六周总路线
+处理方式：
 
-| 周次 | 学习主题 | 核心目标 | 必做产出 |
-|---|---|---|---|
-| 第 1 周 | 线性回归、逻辑回归、数值优化 | 理解损失、梯度下降和正则化 | NumPy 二分类逻辑回归 |
-| 第 2 周 | Softmax 回归、交叉熵、向量化 | 掌握多分类和批量矩阵运算 | NumPy MNIST Softmax 分类器 |
-| 第 3 周 | 多层网络与反向传播 | 能手推并实现完整反向传播 | 注释 `network.py`，完成梯度检查 |
-| 第 4 周 | 卷积、池化与 CNN | 理解局部连接、权重共享和感受野 | NumPy 二维卷积 + PyTorch 小型 CNN |
-| 第 5 周 | PCA、白化、稀疏自编码器 | 理解经典无监督表征学习 | PCA 实验 + 小型自编码器实验 |
-| 第 6 周 | CIFAR-10 综合项目 | 建立训练、评估和诊断闭环 | 实验代码、曲线、错例分析和总结 |
+- 不重新做长篇笔记。
+- 只在需要写代码时回来看公式。
+- 对照已有的 `network.py`，确认每个梯度量的 shape 和数学含义即可。
 
-## 3. 内容优先级
+## 2. 还要继续学的重点
 
-### A 级：必须精学并编码
+### 2.1 向量化和矩阵形式的反向传播
 
-- [ ] 逻辑回归
-- [ ] Softmax 回归
-- [ ] 交叉熵
-- [ ] 向量化实现
-- [ ] 多层神经网络
-- [ ] 反向传播
-- [ ] 梯度检查
-- [ ] 卷积与池化
-- [ ] CNN 基础
+neuralnetworks 更适合建立直觉，UFLDL 更适合补“批量矩阵计算”的表达方式。你后面学 PyTorch、CNN、Transformer，真正天天碰到的是这种写法。
 
-### B 级：理解并完成小实验
+要掌握：
 
-- [ ] 线性回归
-- [ ] 数值优化与正则化
-- [ ] PCA
-- [ ] PCA whitening 与 ZCA whitening
-- [ ] 稀疏自编码器
-- [ ] 自我学习与无监督特征学习
+- batch 维度如何进入前向传播。
+- `X @ W + b` 和逐样本公式的对应关系。
+- softmax + cross entropy 为什么能得到简洁梯度 `p - y`。
+- 每个中间变量和梯度的 shape。
+- 梯度检查如何定位反向传播错误。
 
-### C 级：快速浏览
+实践任务：
 
-- MATLAB 特有语法和旧工程配置；
-- 老式 L-BFGS 接口细节；
-- 堆叠自编码器的完整旧式训练管线；
-- 大量手工特征提取流程；
-- tiled convolution 等非主流历史结构。
+- [ ] 在 `code/two_layer_net.py` 里逐行标注 `W1`、`b1`、`W2`、`b2`、`z1`、`a1`、`logits` 的 shape。
+- [ ] 手推一次两层网络的反向传播，并写到 `notes/backprop_shapes.md`。
+- [ ] 运行梯度检查，记录最大相对误差。
+- [ ] 故意把某一处梯度写错，观察梯度检查如何报错，再改回来。
 
-## 4. 分阶段任务
+验收标准：
 
-### 第 1 周：回归与优化基础
+- 看到一段反向传播代码时，能说出它在算哪个偏导。
+- 能解释为什么 softmax 计算前要减去最大 logit。
 
-重点理解：
+### 2.2 Softmax 回归和多分类交叉熵
 
-- 模型、参数、目标函数之间的关系；
-- 均方误差和二元交叉熵；
-- 梯度下降的参数更新；
-- L2 正则化；
-- 学习率过大或过小时的训练现象。
+neuralnetworks 重点是二分类和 MNIST 神经网络直觉；UFLDL 的 softmax 回归适合补上“多分类线性分类器”的基础。
 
-实践：
+要掌握：
 
-- [ ] NumPy 实现线性回归；
-- [ ] NumPy 实现二分类逻辑回归；
-- [ ] 绘制训练损失曲线；
-- [ ] 比较至少三个学习率；
-- [ ] 比较有无 L2 正则化。
+- softmax 是 logistic regression 的多分类版本。
+- logits、概率、one-hot 标签之间的关系。
+- cross entropy 的数值稳定实现。
+- 线性分类器的能力边界：它能做什么，不能做什么。
 
-验收：不看资料写出前向计算、损失和参数梯度。
+实践任务：
 
-### 第 2 周：Softmax 与向量化
+- [ ] 用 `code/linear_models.py` 训练 Softmax 回归。
+- [ ] 构造一个线性可分三分类数据集，确认 Softmax 可以学会。
+- [ ] 构造一个非线性数据集，观察 Softmax 失败。
+- [ ] 对比 Softmax 回归和两层 MLP 的分类边界。
 
-关键公式：
+验收标准：
 
-$$
-z = Wx+b, \qquad p = \operatorname{softmax}(z)
-$$
+- 能说明“Softmax 回归不是深度网络，但它是深度分类器输出层的基础”。
 
-交叉熵对 logits 的梯度：
+### 2.3 卷积、池化和 CNN
 
-$$
-\frac{\partial L}{\partial z}=p-y
-$$
+这是 UFLDL 相比 neuralnetworks 最值得继续学的部分之一。neuralnetworks 的主线偏全连接网络，UFLDL 会把你带到图像模型的核心：局部连接、权重共享、感受野。
 
-重点理解：
+要掌握：
 
-- sigmoid 与二分类、softmax 与多分类；
-- one-hot 标签和交叉熵；
-- batch 维度及矩阵形状；
-- 数值稳定的 softmax：计算前减去最大 logit。
+- 2D convolution / cross-correlation 的计算过程。
+- kernel、stride、padding 对输出尺寸的影响。
+- 多输入通道、多输出通道如何组合。
+- max pooling 的作用。
+- CNN 为什么比 MLP 更适合图像。
+- 参数量如何从“全连接巨大矩阵”变成“共享卷积核”。
 
-实践：
+实践任务：
 
-- [ ] NumPy 实现稳定版 Softmax；
-- [ ] 在 MNIST 上训练 Softmax 分类器；
-- [ ] 用有限差分抽查 10～20 个参数；
-- [ ] 用 PyTorch 重写并对比结果。
-
-### 第 3 周：多层网络与反向传播
-
-以两层网络为主线：
-
-$$
-z_1=W_1x+b_1, \qquad a_1=\sigma(z_1)
-$$
-
-$$
-z_2=W_2a_1+b_2, \qquad p=\operatorname{softmax}(z_2)
-$$
-
-依次推导：
-
-- [ ] $\partial L/\partial z_2$
-- [ ] $\partial L/\partial W_2$ 和 $\partial L/\partial b_2$
-- [ ] $\partial L/\partial a_1$
-- [ ] $\partial L/\partial z_1$
-- [ ] $\partial L/\partial W_1$ 和 $\partial L/\partial b_1$
-
-结合当前项目：
-
-- 阅读《Neural Networks and Deep Learning》第 2 章，建立直觉；
-- 用 UFLDL 熟悉矩阵化表达；
-- 对照 `../neural-networks-and-deep-learning/src/network.py`，标出每段代码对应的数学量；
-- 使用现有的 `../第二章_反向传播学习笔记.md` 复习推导。
-
-验收：看到任意一行反向传播代码，能说明数学含义、张量形状和计算原因。
-
-### 第 4 周：卷积与 CNN
-
-必须掌握：
-
-- 二维卷积的计算过程；
-- kernel、stride、padding；
-- 输入和输出尺寸；
-- 多输入通道与多输出通道；
-- 局部连接、权重共享和感受野；
-- 最大池化；
-- 卷积层反向传播的基本思路。
-
-实践：
-
-- [ ] NumPy 实现单通道、单卷积核二维卷积；
-- [ ] 验证不同 stride 和 padding 下的输出尺寸；
-- [ ] PyTorch 实现 `Conv → ReLU → Pool → FC → Softmax`；
-- [ ] 在 MNIST 或 CIFAR-10 上训练；
-- [ ] 与全连接 MLP 比较参数量和准确率。
-
-本周不要求用 NumPy 实现完整高性能 CNN。
-
-### 第 5 周：经典无监督学习
-
-#### PCA：必学
-
-- [ ] 数据中心化；
-- [ ] 协方差矩阵；
-- [ ] 特征值、主成分和解释方差；
-- [ ] PCA 与 SVD 的关系；
-- [ ] 二维数据降维实验；
-- [ ] MNIST 降维与可视化。
-
-#### 白化：理解即可
-
-- [ ] 理解去相关和统一不同方向方差的目标；
-- [ ] 区分 PCA whitening 与 ZCA whitening；
-- [ ] 观察 ZCA 处理后图像仍较接近原始外观。
-
-#### 稀疏自编码器：做一次小实验
-
-- [ ] 理解编码器、解码器和重构损失；
-- [ ] 理解稀疏约束与平均激活；
-- [ ] 理解 KL 散度在稀疏约束中的作用；
-- [ ] 比较普通自编码器与稀疏自编码器。
-
-历史衔接：
-
-$$
-\text{稀疏自编码器}
-\rightarrow \text{代理任务}
-\rightarrow \text{SimCLR}
-\rightarrow \text{DINO}
-\rightarrow \text{MAE}
-$$
-
-### 第 6 周：CIFAR-10 综合项目
-
-最低要求：
-
-- [ ] 建立一个 MLP 基线；
-- [ ] 建立一个简单 CNN；
-- [ ] 正确划分训练集与验证集；
-- [ ] 完成归一化；
-- [ ] 绘制训练损失和验证准确率曲线；
-- [ ] 比较有无 weight decay；
-- [ ] 比较有无数据增强；
-- [ ] 展示并分析至少 10 个错误分类样本；
-- [ ] 总结 CNN 相对 MLP 的改进及原因。
+- [ ] 在 `code/conv.py` 里给一个小矩阵手算一次卷积结果。
+- [ ] 修改 stride 和 padding，记录输出尺寸变化。
+- [ ] 用 NumPy 验证你手算的结果。
+- [ ] 用 `code/pytorch_cnn.py` 训练一个小 CNN。
+- [ ] 对比 MLP 和 CNN 在同一数据集上的参数量、准确率和训练速度。
 
 建议实验记录表：
 
-| 实验 | 模型/变化 | 训练准确率 | 验证准确率 | 现象与结论 |
-|---|---|---:|---:|---|
-| Baseline | MLP |  |  |  |
-| CNN-1 | 基础 CNN |  |  |  |
-| CNN-2 | + weight decay |  |  |  |
-| CNN-3 | + 数据增强 |  |  |  |
+| 实验 | 模型 | 参数量 | 训练准确率 | 验证准确率 | 结论 |
+|---|---|---:|---:|---:|---|
+| 1 | MLP |  |  |  |  |
+| 2 | CNN |  |  |  |  |
+| 3 | CNN + weight decay |  |  |  |  |
+| 4 | CNN + 数据增强 |  |  |  |  |
 
-## 5. 完成后的视觉学习顺序
+验收标准：
 
-1. LeNet：建立 CNN 基本结构感；
-2. VGG：理解重复堆叠卷积；
-3. ResNet：理解残差连接与深层优化；
-4. ResNeXt：理解分组卷积；
-5. PSPNet、Deformable Conv：进入分割与几何建模；
-6. ViT / Attention：转向现代视觉架构；
-7. ConvNeXt：观察 CNN 如何吸收 Transformer 的设计经验；
-8. SimCLR、DINO、MAE：学习现代视觉自监督方法。
+- 能用自己的话解释“局部连接”和“权重共享”分别解决了什么问题。
+- 能根据输入尺寸、kernel、stride、padding 算出输出尺寸。
 
-可与 `../vision_model_learning_plan.md` 配合使用。
+### 2.4 PCA 和白化
 
-## 6. 最终自测
+这部分是经典无监督学习。现在不一定是深度学习主流训练方法，但它能帮你理解“表示学习”“降维”“去相关”“数据预处理”这些基础概念。
 
-完成路线后，应能独立回答：
+要掌握：
 
-1. 为什么 Softmax 通常与交叉熵一起使用？
-2. 为什么稳定版 Softmax 要减去最大 logit？
-3. 链式法则如何变成批量矩阵运算？
-4. 如何用梯度检查定位反向传播错误？
-5. CNN 为什么比 MLP 更适合处理图像？
-6. 训练集持续变好而验证集变差意味着什么？
-7. PCA、白化和自编码器分别在解决什么问题？
-8. 稀疏自编码器与现代自监督学习有什么历史联系？
+- 数据中心化。
+- 协方差矩阵。
+- 特征值、特征向量和主成分。
+- PCA 降维为什么会保留最大方差方向。
+- PCA whitening 和 ZCA whitening 的区别。
 
-## 7. 参考资源
+实践任务：
 
-- [Stanford UFLDL Tutorial](http://ufldl.stanford.edu/tutorial/)
-- [UFLDL 旧版入口说明](https://lapix.ufsc.br/deeplearning/?lang=en)
-- [UFLDL 公开目录整理](https://www.52cs.com/archives/34)
-- [UFLDL 配套练习目录](https://socket.dev/go/package/github.com/weishandong/ufldl-tutorial-exercise)
-- [Stanford CS231n](https://cs231n.stanford.edu/2020/index.html)
-- [Neural Networks and Deep Learning](http://neuralnetworksanddeeplearning.com/)
+- [ ] 用 `code/pca_whitening.py` 在二维数据上做 PCA，画出主成分方向。
+- [ ] 在 MNIST 或小图像数据上做 PCA 降维。
+- [ ] 比较保留不同主成分数量时的重建效果。
+- [ ] 分别做 PCA whitening 和 ZCA whitening，观察图像外观差异。
 
-> 说明：UFLDL 官网可能间歇性不可访问。学习时优先保存必要页面或使用公开镜像；不要因为旧版 MATLAB 环境问题中断主线，可统一用 NumPy 和 PyTorch 重做练习。
+验收标准：
 
-## 8. 本地配套代码
+- 能解释 PCA 是在找“数据变化最大的方向”。
+- 能解释白化为什么会让不同方向的方差接近一致。
 
-路线中的核心实现已整理到 [`code/README.md`](code/README.md)，包括线性/逻辑/Softmax 回归、两层网络与梯度检查、卷积与池化、PCA/白化、稀疏自编码器，以及 PyTorch CNN 训练入口。
+### 2.5 稀疏自编码器
+
+这部分是 UFLDL 的历史核心。现在它不再是主流视觉模型的中心，但它是理解“无监督特征学习”和“自监督学习前史”的好入口。
+
+要掌握：
+
+- encoder、decoder、latent representation。
+- reconstruction loss。
+- 稀疏约束想让隐藏单元学到什么。
+- KL divergence 在稀疏约束中的作用。
+- 自编码器和 PCA 的联系与区别。
+
+实践任务：
+
+- [ ] 运行 `code/autoencoder.py` 中的稀疏自编码器实验。
+- [ ] 比较普通自编码器和稀疏自编码器的隐藏层平均激活。
+- [ ] 改变 sparsity target，观察重建误差和隐藏激活变化。
+- [ ] 用同一批数据比较 PCA 重建和 autoencoder 重建。
+
+验收标准：
+
+- 能解释自编码器为什么不是简单“复制输入”。
+- 能说清楚稀疏约束怎样迫使模型学习更有选择性的特征。
+
+## 3. 最小实践路线
+
+如果你不想把 UFLDL 拖成一个巨大的坑，就按这个顺序做：
+
+1. Softmax 回归：理解多分类输出层。
+2. 两层网络梯度检查：把反向传播彻底验明正身。
+3. NumPy 卷积和池化：理解 CNN 的计算本体。
+4. PyTorch CNN：进入真实深度学习训练流程。
+5. PCA / whitening：补无监督预处理和表示学习基础。
+6. 稀疏自编码器：理解自监督学习的历史来源。
+7. CIFAR-10 小项目：把训练、验证、调参、错误分析串起来。
+
+## 4. 现在文件夹里的代码任务
+
+当前配套代码在 `code/` 目录下。建议按下面顺序使用：
+
+| 文件 | 用途 | 你要完成的事 |
+|---|---|---|
+| `linear_models.py` | 线性回归、logistic regression、Softmax 回归 | 跑通并改学习率、正则化 |
+| `two_layer_net.py` | 两层 MLP 和梯度检查 | 标注 shape，手推反向传播 |
+| `conv.py` | NumPy 卷积和池化 | 手算小例子，再用代码验证 |
+| `pca_whitening.py` | PCA、PCA whitening、ZCA whitening | 比较降维和重建效果 |
+| `autoencoder.py` | 稀疏自编码器 | 改 sparsity target 并记录现象 |
+| `pytorch_cnn.py` | PyTorch CNN 训练入口 | 在 MNIST 或 CIFAR-10 上训练 |
+| `run_all_demos.py` | 快速跑通所有 NumPy demo | 确认环境和核心代码没坏 |
+
+## 5. 实践产出要求
+
+每学完一个模块，不要只写“看完了”。至少留下一个可检查的产出：
+
+- 一份推导笔记。
+- 一段能运行的代码。
+- 一张 loss / accuracy 曲线。
+- 一个实验对比表。
+- 一段错误样本分析。
+- 一个“我原来以为 A，实验后发现 B”的总结。
+
+推荐新建这些笔记文件：
+
+- `notes/backprop_shapes.md`
+- `notes/softmax_experiments.md`
+- `notes/cnn_output_size.md`
+- `notes/pca_whitening.md`
+- `notes/autoencoder_observations.md`
+- `notes/cifar10_report.md`
+
+## 6. CIFAR-10 综合项目
+
+这是 UFLDL 阶段最值得留下来的最终作业。
+
+最低要求：
+
+- [ ] 建立一个 MLP baseline。
+- [ ] 建立一个简单 CNN。
+- [ ] 正确划分训练集和验证集。
+- [ ] 做输入归一化。
+- [ ] 记录训练 loss 和验证 accuracy。
+- [ ] 比较有无 weight decay。
+- [ ] 比较有无数据增强。
+- [ ] 展示至少 10 个错误分类样本。
+- [ ] 总结 CNN 相对 MLP 的优势和失败案例。
+
+最终报告建议写到：
+
+`notes/cifar10_report.md`
+
+报告结构：
+
+1. 任务说明。
+2. 数据预处理。
+3. MLP baseline。
+4. CNN 模型。
+5. 实验对比表。
+6. 错误样本分析。
+7. 结论：哪些东西真的提升了效果，哪些只是看起来高级。
+
+## 7. 不建议深挖的内容
+
+这些内容可以了解，但不应该卡住当前阶段：
+
+- 老式 MATLAB 工程配置。
+- 旧版 L-BFGS 接口细节。
+- 堆叠自编码器的大型旧流程。
+- tiled convolution 等历史结构。
+- UFLDL 页面里的所有旧练习格式。
+
+你的重点不是复刻 2010 年代早期深度学习环境，而是把其中仍然有生命力的概念搬到 NumPy 和 PyTorch 里。
+
+## 8. 完成后的自测问题
+
+- Softmax 回归和神经网络输出层是什么关系？
+- 为什么 softmax + cross entropy 的梯度会变成 `p - y`？
+- 梯度检查能发现什么错误，不能发现什么错误？
+- CNN 为什么比 MLP 更适合图像？
+- padding 和 stride 如何影响输出尺寸？
+- PCA、白化、自编码器分别在解决什么问题？
+- 稀疏自编码器和现代自监督学习有什么历史联系？
+- 在 CIFAR-10 上，CNN 的提升来自哪里？
+
+如果这些问题能不用资料讲清楚，UFLDL 这一段就够了，可以继续往 CS231n、ResNet、ViT 和现代自监督学习走。
